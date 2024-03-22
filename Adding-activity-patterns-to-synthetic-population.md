@@ -98,8 +98,17 @@ used to solved the [assignment problem](https://en.wikipedia.org/wiki/Assignment
 - Pensioners: these should be a seperate category to adults as most do not commute
 - matching with replacement if household from the population df has less rows than household from survey df
 - **Current matching does not ensure that commuting numbers match census data. Some employed people may not be matched to an NTS individual who is employed, and vise versa. How do we fix this?**
+- PSM: It would be good to match only if the row in dataset 2 is within a threshold distance of dataset 1. Distance should not be an issue for most case, but for corner cases that have no close match, it may be better to discard them than match them to a distant household. In traditional psm, we have a parameter called a caliper [link1](https://pypi.org/project/psmpy/#matching-algorithm), [link2](https://github.com/konosp/propensity-score-matching/blob/main/propensity_score_matching_v2.ipynb) that restricts matching to those within a certain distance. The distance is based on the overall propensity score. Can I use this? How do I define a threshold distance? If we are restricting to a fraction of the std, what is the std in this case?
 
-# 3. References
+# 3. Notes
+
+The approach in [this paper](https://www.sciencedirect.com/science/article/abs/pii/S0198971516303660) uses psm to:
+- Step 1: match each household from the population to households in the sample (multiple households from the sample can be matched to a population household. 
+- Step 2: match individuals from the population household to the closest individual from all matched households. They do not match all individuals from the population household to individuals from one sample household. This means that they do not maintain household integrity. Different individuals in the same population household could be matched to individuals from different sample households
+
+Our approach maintains household integrity
+
+# 4. References
 
 ## Sequence Alignment
 
