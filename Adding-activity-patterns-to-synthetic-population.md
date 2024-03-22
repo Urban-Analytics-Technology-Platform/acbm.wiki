@@ -56,6 +56,11 @@ One approach is to see how close the breakdown in the matched population is to t
     1.  Get relative size of clusters. Do they match with the results in the NTS (1b)?
     2.  _Should we do a brute force analysis where we run (all) different combinations and then find the one where the cluster composition most closely matches with the NTS? Is there a clever way to do this?_
 
+Other notes:
+- cluster on activity chains AND household properties
+- You need evaluation metrics
+- Output should match other datasets (e.g. number of GP visits should be similar to reported numbers - similar to constraints on commuting)
+
 ## 1.2 Propensity Score Matching (TODO)
 
 PSM can match an individual in dataset A to the closest matching individual in dataset B. The match does not have to be exact. 
@@ -92,6 +97,7 @@ used to solved the [assignment problem](https://en.wikipedia.org/wiki/Assignment
 - Treat adults and children differently. I don't care if a child is matched to M or F as their diary will probably be the same. This may not the case for adults
 - Pensioners: these should be a seperate category to adults as most do not commute
 - matching with replacement if household from the population df has less rows than household from survey df
+- **Current matching does not ensure that commuting numbers match census data. Some employed people may not be matched to an NTS individual who is employed, and vise versa. How do we fix this?**
 
 # 3. References
 
@@ -103,3 +109,4 @@ used to solved the [assignment problem](https://en.wikipedia.org/wiki/Assignment
 - https://matheusfacure.github.io/python-causality-handbook/11-Propensity-Score.html
 - https://dimewiki.worldbank.org/Propensity_Score_Matching#:~:text=Propensity%20score%20matching%20(PSM)%20is,the%20impact%20of%20an%20intervention.
 - https://stats.stackexchange.com/questions/206832/matched-pairs-in-python-propensity-score-matching
+- From Sam "Regarding matching and Propensity Score Matching that we discussed today, a resource I found helpful when looking at this previously was Chapter 20 of this [book](https://users.aalto.fi/~ave/ROS.pdf) ([code with examples](https://avehtari.github.io/ROS-Examples/)). It's from a causal inference perspective (i.e. matching control and treatment groups to measure some treatment effect of a study) but the same approach can be applied to matching between datasets (NTS and SPC). In the chapter there is some discussion on imbalance and overlap, as well as diagnostics/plots (e.g. Figure 20.9) that can be used to evaluate.
