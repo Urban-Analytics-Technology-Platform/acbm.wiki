@@ -114,6 +114,20 @@ Our approach maintains household integrity
 
 ## Propensity Score Matching
 
+This [youtube video](https://youtu.be/gaUgW7NWai8?si=GDxpvxcOZbVsj3NL&t=822) gives a nice overview of psm. Check from 13:42 for:
+
+- greedy vs optimal algorithms
+- caliper vs nearest neighbor
+- One to one vs one to many
+
+### Packages
+
+The matchit r package is very comprehensive. It has different matching algorithms, **and also allows you to specify different calipers for each covariate**. This is very handy because we might want to be stricter on some covariates than others (e.g. for households, we may want the household size to match exactly, but be more forgiving on household income)
+
+I didn't find a python library that has the same functionality as matchIt. In [psmpy](https://pypi.org/project/psmpy/), you can only provide one caliper based on the overall distance
+
+### Other resources
+
 - Different psm algorithms:  https://pubmed.ncbi.nlm.nih.gov/24123228/
 - https://matheusfacure.github.io/python-causality-handbook/11-Propensity-Score.html
 - https://dimewiki.worldbank.org/Propensity_Score_Matching#:~:text=Propensity%20score%20matching%20(PSM)%20is,the%20impact%20of%20an%20intervention.
