@@ -74,6 +74,10 @@ PSM can match an individual in dataset A to the closest matching individual in d
 - A household with 5 people in the SPC could be matched to a household with 3, 4, 7 etc people in the NTS. If that is the case, how do we then do matching at the individual level?
 - One option, NearestNeighbor with replacement
 
+## 1.3 Other
+
+Multilevel regression with poststratification (MRP). Explanation of method [here](https://bookdown.org/jl5522/MRP-case-studies/introduction-to-mister-p.html), [here](https://tellingstorieswithdata.com/15-mrp.html), [here](https://www.dataforprogress.org/blog/2018/6/19/data-demystified-an-introduction-to-mrp-and-demographic-sorting)
+
 # 2. Matching - Individual level
 
 After matching each household in the synthetic population (SPC) to a household in the travel survey (NTS), the next step is to match at the individual level. _If our household level matching matches on number of individuals, then for each matched household we have n people in the SPC and n people in the NTS_. I am currently matching on `age_group` and `sex`
@@ -126,7 +130,7 @@ This [youtube video](https://youtu.be/gaUgW7NWai8?si=GDxpvxcOZbVsj3NL&t=822) giv
 - The matchit r package is very comprehensive. It has different matching algorithms, **and also allows you to specify different calipers for each covariate**. This is very handy because we might want to be stricter on some covariates than others (e.g. for households, we may want the household size to match exactly, but be more forgiving on household income)
 
 #### Python 
-I didn't find a python library that has the same functionality as matchIt. 
+I didn't find a python library that has the same functionality as MatchIt. 
 - In [psmpy](https://pypi.org/project/psmpy/), you can only provide one caliper based on the overall distance
 - Dame-Flame - [Useful blogpost](https://www.unifyingdatascience.org/html/exercises/exercise_matching.html)
 
