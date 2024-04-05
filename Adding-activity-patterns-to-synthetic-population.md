@@ -122,9 +122,13 @@ This [youtube video](https://youtu.be/gaUgW7NWai8?si=GDxpvxcOZbVsj3NL&t=822) giv
 
 ### Packages
 
-The matchit r package is very comprehensive. It has different matching algorithms, **and also allows you to specify different calipers for each covariate**. This is very handy because we might want to be stricter on some covariates than others (e.g. for households, we may want the household size to match exactly, but be more forgiving on household income)
+#### R
+- The matchit r package is very comprehensive. It has different matching algorithms, **and also allows you to specify different calipers for each covariate**. This is very handy because we might want to be stricter on some covariates than others (e.g. for households, we may want the household size to match exactly, but be more forgiving on household income)
 
-I didn't find a python library that has the same functionality as matchIt. In [psmpy](https://pypi.org/project/psmpy/), you can only provide one caliper based on the overall distance
+#### Python 
+I didn't find a python library that has the same functionality as matchIt. 
+- In [psmpy](https://pypi.org/project/psmpy/), you can only provide one caliper based on the overall distance
+- Dame-Flame - [Useful blogpost](https://www.unifyingdatascience.org/html/exercises/exercise_matching.html)
 
 ### Other resources
 
