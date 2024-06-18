@@ -10,6 +10,10 @@ Each individual trip has a travel time from the NTS. For our purposes, we need t
 
 We use a multimodal routing engine to calculate travel times for all zone combinations. These travel times are calculated for {cars, public transport, cycling, and walking}. 
 
+**TODO**
+* Better workflow for creating travel time matrices: https://github.com/Urban-Analytics-Technology-Platform/acbm/issues/20
+* Improve car travel times: https://github.com/Urban-Analytics-Technology-Platform/acbm/issues/31
+
 Intrazonal travel times
 
 Multimodal routing engines report intrazonal travel times as 0. We calculate intrazonal times based on the area of each zone (see [here](https://github.com/Urban-Analytics-Technology-Platform/acbm/blob/9b1fcc78c316c183f9a07e132eb72f2c0cffe3bd/src/acbm/assigning/assigning.py#L1015)
@@ -22,15 +26,27 @@ Travel time matrices are computationally expensive, and require a lot of preproc
 
 In any study area, there will be facilities that match different activity types. Some facilities can be mixed-use (e.g. a mall classifies as a `work` and `shopping` location). We use the [osmox](https://github.com/arup-group/osmox/tree/main) library for scraping zones from OSM and giving them custom labels based on their osm labels
 
+**TODO**
+* Integrate osmox better into project workflow: https://github.com/Urban-Analytics-Technology-Platform/acbm/issues/19
+
+
 ## Assigning locations of primary activities
 
 ### Education
 
-Getting feasible zones
+_Getting feasible zones_
+- [code](https://github.com/Urban-Analytics-Technology-Platform/acbm/blob/d45fc0d3c778934659010c32ca0fae35b1c05c14/src/acbm/assigning.py#L144)
 
-Choosing a zone
+_Choosing a zone_
+- [code](https://github.com/Urban-Analytics-Technology-Platform/acbm/blob/d45fc0d3c778934659010c32ca0fae35b1c05c14/src/acbm/assigning.py#L543)
 
-Selecting a location
+_Selecting a location_
+
+- We sample from education facilities in the chosen zone probabilistically. This can be probabilisitc sampling based on floor area. See [here](https://github.com/Urban-Analytics-Technology-Platform/acbm/blob/d45fc0d3c778934659010c32ca0fae35b1c05c14/src/acbm/assigning.py#L686)
+- Our candidate facilities are the education facilities that match our criteria ([logic](https://github.com/Urban-Analytics-Technology-Platform/acbm/blob/d45fc0d3c778934659010c32ca0fae35b1c05c14/src/acbm/assigning.py#L730))
+
+**TODO**
+- Replace using PAM sampler?
 
 ### Work
 
@@ -40,10 +56,16 @@ SIC or no SIC
 
 Algorithms 
 
+**TODO**
+* Integrate SIC codes into assignment logic: https://github.com/Urban-Analytics-Technology-Platform/acbm/issues/27
+
 ## Assigning locations of secondary activities
 
-PAM
-
-## Secondary Locations
+**TODO**
+- Use PAM: https://github.com/Urban-Analytics-Technology-Platform/acbm/issues/18
+- Relaxation-discretization: [paper](https://www.tandfonline.com/doi/full/10.1080/23249935.2021.1982068), [code](https://github.com/eqasim-org/ile-de-france/blob/e892be8e4d4d81857d1b68c0427d05cecff78ac9/synthesis/population/spatial/secondary/locations.py)
 
 ## Validation
+
+## TODO 
+
