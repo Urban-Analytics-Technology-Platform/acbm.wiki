@@ -52,9 +52,13 @@ _Selecting a location_
 
 Constrain to commuting matrices
 
+Mention spooner paper (and other paper arxiv paper?)
+
 SIC or no SIC
 
 Algorithms 
+- iterative probabilistic
+- maximum flow with constraints (optimization)
 
 **TODO**
 * Integrate SIC codes into assignment logic: https://github.com/Urban-Analytics-Technology-Platform/acbm/issues/27
