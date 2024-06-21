@@ -73,11 +73,11 @@ age_group_mapping = {`
 
 The first step is to get the feasible destinations for each activity. For each person, they will have an estimate trip time. We use this trip time to get all reachable destinations from the home location. The logic can be found in the [code](https://github.com/Urban-Analytics-Technology-Platform/acbm/blob/d45fc0d3c778934659010c32ca0fae35b1c05c14/src/acbm/assigning.py#L144)
 
-### _Choosing a zone_
+### _Step 2: Choosing a zone_
 
 After identifying a set of feasible locations, we choose one zone probabilisitcally. This is done based on the total floor area of relevant education facilities in the feasible zones. The logic can be found in the [code](https://github.com/Urban-Analytics-Technology-Platform/acbm/blob/d45fc0d3c778934659010c32ca0fae35b1c05c14/src/acbm/assigning.py#L543)
 
-### _Selecting a location_
+### _Step 3: Selecting a location_
 
 - We sample from education facilities in the chosen zone probabilistically. This can be probabilisitc sampling based on floor area. See [here](https://github.com/Urban-Analytics-Technology-Platform/acbm/blob/d45fc0d3c778934659010c32ca0fae35b1c05c14/src/acbm/assigning.py#L686)
 - Our candidate facilities are the education facilities that match our criteria ([logic](https://github.com/Urban-Analytics-Technology-Platform/acbm/blob/d45fc0d3c778934659010c32ca0fae35b1c05c14/src/acbm/assigning.py#L730))
