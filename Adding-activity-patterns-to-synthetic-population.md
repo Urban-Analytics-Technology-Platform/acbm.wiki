@@ -25,7 +25,7 @@ Other columns to match in the future
 |  Urban-Rural classification of residence | `Settlement2011EW_B04ID`         | NA     | NA            | Spatial join between [layer](https://www.gov.uk/government/collections/rural-urban-classification) and SPC  |
 
 
-- I have tried a number of different combinations of columns in the [statistical matching notebook](https://github.com/Urban-Analytics-Technology-Platform/acbm/blob/8-task-1-add-activity-patterns-to-synthetic-population/notebooks/statistical_matching.ipynb).
+- I have tried a number of different combinations of columns in the [statistical matching notebook](https://github.com/Urban-Analytics-Technology-Platform/acbm/blob/assigning-work-locations/notebooks/2.1_sandbox-match_households.ipynb).
 - It seems like household income cannot be used, as there are many NA values in the SPC for `salary_yearly`
 
 Options for reducing number of unmatched household
