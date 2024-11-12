@@ -1,6 +1,6 @@
 [AcBM (activity-based modelling)](https://github.com/Urban-Analytics-Technology-Platform/acbm) is a pipeline aiming to extend the [Synthetic Population Catalyst (SPC)](https://github.com/alan-turing-institute/uatk-spc) for transport demand models.
 
-It will combine the [National Travel Survey (NTS)](https://www.gov.uk/government/collections/national-travel-survey-statistics) with SPC population members through matching and then assign venues for the activities in schedules from the NTS (such as workplace, education and retail venues) to derive spatial trajectories associated with schedules for individuals.
+It combines the [National Travel Survey (NTS)](https://www.gov.uk/government/collections/national-travel-survey-statistics) with SPC population members through matching and then assign venues for the activities in schedules from the NTS (such as workplace, education and retail venues) to derive spatial trajectories associated with schedules for individuals.
 
 An overview of the pipeline can be found in the figure below. The pages in the wiki document the details of each step
 
