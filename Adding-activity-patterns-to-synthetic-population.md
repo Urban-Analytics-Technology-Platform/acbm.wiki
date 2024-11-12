@@ -47,7 +47,7 @@ What columns should be matched on? We want to do matching in a way that minimise
 | Type of tenancy    | `Ten1_B02ID`         | `tenure`        |  |  |
 |  Urban-Rural classification of residence | `Settlement2011EW_B04ID`  | NA       | Convert to census 2011 categories | Spatial join between [layer](https://www.gov.uk/government/collections/rural-urban-classification) and SPC  |
 
-## Matching Logic 
+## 1.2 Matching Logic 
 
 To increase the proportion of households in the SPC with matches, we do an iterative join and relax constraints at each iteration. We speciy `fixed_columns` (columns that are kept in the join at every iteration), and `optional_columns` (columns that can be removed from the join). The optional columns are listed in the order of importance (least important at the end). At each iteration, we remove the least important remaining variable in `optional_columns`, and try to match again. We keep count of the number of matches for each SPC household, and stop trying to match it once we've reached a threshold of n matches. 
 
