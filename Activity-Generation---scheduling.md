@@ -1,3 +1,7 @@
+
+![image](https://github.com/user-attachments/assets/d5cdaa2a-5b4f-453d-b4eb-2a205c9b4ac4)
+
+
 One approach for adding activity schedules to synthetic populations is to match activity diaries from a survey onto the synthetic population. In the approach below we use a combination of categorical (exact) matching and statistical matching to match activity diaries from the NTS onto our synthetic population
 
 We choose a two-step matching approach. The first step is categorical matching at the household level to ensure that households from the SPC are matched onto corresponding household with the same number of adults and children. The approach is detailed below, as well as future improvements
