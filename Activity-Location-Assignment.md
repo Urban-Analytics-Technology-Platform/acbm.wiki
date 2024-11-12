@@ -1,52 +1,47 @@
+![image](https://github.com/user-attachments/assets/2559c173-f9aa-4f8d-9dfc-916b8145c843)
+
 After matching each individual in the synthetic population to an activity chain, we need to assign each of their activities to a geographic location. The resulting travel patterns must be consistent with the person's assigned activity chain:
 - trip purpose should be the same
 - travel time should be as close as possible to the reported time 
 
 In general, activities could be classified as primary (work, school) and secondary (shopping, leisure etc). Primary activity locations tend to be more fixed, while secondary activity locations are more flexible and are chosen based on constraints imposed by primary location choice. 
 
-![image](https://github.com/Urban-Analytics-Technology-Platform/acbm/assets/45176416/3e8f30d0-cd4d-4f94-af94-7d701a11bca3)
-
-
-# Input Data
+# 0. Input Data
 
 Before assigning activities to locations, we prepare the datasets that  are necessary for our methods. These include a dataset of facility locations, and approximation of zone to zone travel time by mode. 
 
-## Travel time matrices
+## 0.1. Travel time matrices
 
 Each individual trip has a travel time from the NTS. For our purposes, we need to define, given a trip origin zone, which destination zones can be reached within the reported time. 
 
+### Option 1: Using a routing engine
 We use a multimodal routing engine to calculate travel times for all zone combinations. These travel times are calculated for {cars, public transport, cycling, and walking}. 
 
-**Nest Steps**
+**Next Steps**
 * Better workflow for creating travel time matrices: https://github.com/Urban-Analytics-Technology-Platform/acbm/issues/20
 * Improve car travel times: https://github.com/Urban-Analytics-Technology-Platform/acbm/issues/31
 
-_Intrazonal travel times_
+### Option 2: Estimating travel times
 
-Multimodal routing engines report intrazonal travel times as 0. We calculate intrazonal times based on the area of each zone (see [here](https://github.com/Urban-Analytics-Technology-Platform/acbm/blob/9b1fcc78c316c183f9a07e132eb72f2c0cffe3bd/src/acbm/assigning/assigning.py#L1015))
+Travel time matrices are computationally expensive, and require a lot of preprocessing (of road network, gtfs etc. In case we do not have a travel time matrix from a routing engine, we use estimates based on distance and fixed mode speeds. See[here](https://github.com/Urban-Analytics-Technology-Platform/acbm/blob/ca181c54d7484ebe44706ff4b43c26286b22aceb/src/acbm/assigning/utils.py#L287)
 
-## Travel distance matrices
+### _Intrazonal travel times_
 
-Travel time matrices are computationally expensive, and require a lot of preprocessing (of road network, gtfs etc - see [this comment](https://github.com/alan-turing-institute/uatk-admin/issues/61#issuecomment-1806160376) if you have access. An alternative is to use distance as a proxy for time. This is done in the [fill_missing_zones](https://github.com/Urban-Analytics-Technology-Platform/acbm/blob/9b1fcc78c316c183f9a07e132eb72f2c0cffe3bd/src/acbm/assigning/assigning.py#L842) function which can either fill gaps in a travel time matrix. It needs to be tweaked so that the user can input it an empty matrix and output travel time estimates
+Multimodal routing engines report intrazonal travel times as 0. We calculate intrazonal times based on the area of each zone (see [here](https://github.com/Urban-Analytics-Technology-Platform/acbm/blob/ca181c54d7484ebe44706ff4b43c26286b22aceb/src/acbm/assigning/utils.py#L414))
 
-## Activity locations
+
+## 0.2 Activity locations
 
 In any study area, there will be facilities that match different activity types. Some facilities can be mixed-use (e.g. a mall classifies as a `work` and `shopping` location). We use the [osmox](https://github.com/arup-group/osmox/tree/main) library for scraping zones from OSM and giving them custom labels based on their osm labels
 
-**Next steps**
-* Integrate osmox better into project workflow: https://github.com/Urban-Analytics-Technology-Platform/acbm/issues/19
-
-
-# Assigning locations of primary activities
+# 1. Assigning primary activities to zones
 
 We assume (for now), that all primary activities are home-based (i.e. they originate from home). This assumption is valid for the majority of work and school trips, however a small number of trips are not home-based. The heatmap below shows that the % of home-based trips is 84% for work and 95% for education. For more heatmaps of how trip origin and destinations are broken down see the heatmaps in [this notebook](https://github.com/Urban-Analytics-Technology-Platform/acbm/blob/12-task-2b-primary-locations-work/notebooks/3.1_sandbox-locations_primary.ipynb)
 
 ![image](https://github.com/Urban-Analytics-Technology-Platform/acbm/assets/45176416/30803f58-0d53-46b4-96a6-e466dee3af96)
 
 
-## Education
-
-the entire pipeline can be found in [this notebook]()
+## 1.1. Primary (Education)
 
 ### _Step 0: Assuming education type_
 
@@ -71,24 +66,15 @@ age_group_mapping = {`
 
 ### _Step 1: Getting feasible zones_
 
-The first step is to get the feasible destinations for each activity. For each person, they will have an estimate trip time. We use this trip time to get all reachable destinations from the home location. The logic can be found in the [code](https://github.com/Urban-Analytics-Technology-Platform/acbm/blob/d45fc0d3c778934659010c32ca0fae35b1c05c14/src/acbm/assigning.py#L144)
+The first step is to get the feasible destinations for each activity. For each person, they will have an estimate trip time. We use this trip time to get all reachable destinations from the home location. The logic can be found in the [src code](https://github.com/Urban-Analytics-Technology-Platform/acbm/blob/ca181c54d7484ebe44706ff4b43c26286b22aceb/src/acbm/assigning/feasible_zones_primary.py#L68)
 
 ### _Step 2: Choosing a zone_
 
-After identifying a set of feasible locations, we choose one zone probabilisitcally. This is done based on the total floor area of relevant education facilities in the feasible zones. The logic can be found in the [code](https://github.com/Urban-Analytics-Technology-Platform/acbm/blob/d45fc0d3c778934659010c32ca0fae35b1c05c14/src/acbm/assigning.py#L543)
+After identifying a set of feasible locations, we choose one zone probabilisitcally. This is done based on the total floor area of relevant education facilities in the feasible zones. The logic can be found in the [src code](https://github.com/Urban-Analytics-Technology-Platform/acbm/blob/ca181c54d7484ebe44706ff4b43c26286b22aceb/src/acbm/assigning/select_zone_primary.py#L8)
 
-### _Step 3: Selecting a location_
+## 1.2 Primary (Work)
 
-- We sample from education facilities in the chosen zone probabilistically. This can be probabilisitc sampling based on floor area. See [here](https://github.com/Urban-Analytics-Technology-Platform/acbm/blob/d45fc0d3c778934659010c32ca0fae35b1c05c14/src/acbm/assigning.py#L686)
-- Our candidate facilities are the education facilities that match our criteria ([logic](https://github.com/Urban-Analytics-Technology-Platform/acbm/blob/d45fc0d3c778934659010c32ca0fae35b1c05c14/src/acbm/assigning.py#L730))
-
-### **Next steps**
-- We would like to use PAM instead of writing our custom samplers. Pam is a python library with extensive functionality for activity-based models
-- See this [issue](https://github.com/Urban-Analytics-Technology-Platform/acbm/issues/18) for more context
-
-## Work
-
-The logic for assigning work locations is similar to that for education. There are however, some main differences. 
+The logic for assigning work locations has the exact same Step 1 as with Education . There are however, some main differences. 
 - The census gives us commuting matrices that describe the number of people who commute between each zone pair (at MSOA and OA level). 
 - Destination choice is a function of the categories of the spatial distribution of employment industries. Someone is unlikely to commute to the City of London if they work in agricuture, even if the City is one of their feasible zones
 
@@ -100,10 +86,16 @@ A few papers mention this problem. A couple of them are:
 ](https://onlinelibrary.wiley.com/doi/10.1002/sta4.656)
 
 We try two different approaches for constraining our work location choices to commuting matrices
-- iterative probabilistic: [code](https://github.com/Urban-Analytics-Technology-Platform/acbm/blob/9b1fcc78c316c183f9a07e132eb72f2c0cffe3bd/src/acbm/assigning/work.py#L27)
-- maximum flow with constraints (optimization)
+- iterative probabilistic: [code](https://github.com/Urban-Analytics-Technology-Platform/acbm/blob/ca181c54d7484ebe44706ff4b43c26286b22aceb/src/acbm/assigning/select_zone_work.py#L98)
+- optimization problem: [code](https://github.com/Urban-Analytics-Technology-Platform/acbm/blob/ca181c54d7484ebe44706ff4b43c26286b22aceb/src/acbm/assigning/select_zone_work.py#L351)
 
-### _Integrating employment categories_
+The optimisation problem can be specified as follows:
+
+![image](https://github.com/user-attachments/assets/cdb6f3c9-7852-43c8-ae84-c18dac02137b)
+![image](https://github.com/user-attachments/assets/f37b794e-f122-49bf-b33d-f68f998cc0a9)
+
+
+### _Integrating employment categories_ (TODO)
 
 We have explored using Standard Industry Classification codes. People in our synthetic population are assigned SIC codes based on matching with the Time Use Survey. We are revising this matching process 
 - Relevant [issue](https://github.com/Urban-Analytics-Technology-Platform/acbm/issues/27) 
@@ -111,21 +103,40 @@ We have explored using Standard Industry Classification codes. People in our syn
 **Next steps**
 * Integrate SIC codes into assignment logic: https://github.com/Urban-Analytics-Technology-Platform/acbm/issues/27
 
-# Assigning locations of secondary activities
+## 1.3 Secondary activities
 
 Secondary activities are normally assigned after getting "anchor" primary activity locations.
 References
 - Relaxation-discretization: [paper](https://www.tandfonline.com/doi/full/10.1080/23249935.2021.1982068), [code](https://github.com/eqasim-org/ile-de-france/blob/e892be8e4d4d81857d1b68c0427d05cecff78ac9/synthesis/population/spatial/secondary/locations.py)
 
+We use the space-time prism approach implemented in [PAM](https://github.com/arup-group/pam/blob/main/examples/17_advanced_discretionary_locations.ipynb) to assign secondary activities to feasible zones. The relevant code is [here](https://github.com/Urban-Analytics-Technology-Platform/acbm/blob/main/scripts/3.2.3_assign_secondary_zone.py)
+
 **Next steps**
 - Use PAM: https://github.com/Urban-Analytics-Technology-Platform/acbm/issues/18
 - Use Ile De France
 
-# Validation
+# 2. Selecting a location (facility) for each activity
 
-_Self-consistency checks_
-_Validating against external datasets_
+After assigning all activities to zones, we select a specific facility inside each zone for each activity. The facility should match the activity purpose. 
+
+For example, for education:
+- We sample from education facilities in the chosen zone probabilistically. This can be probabilisitc sampling based on floor area. See [here](https://github.com/Urban-Analytics-Technology-Platform/acbm/blob/ca181c54d7484ebe44706ff4b43c26286b22aceb/src/acbm/assigning/select_facility.py#L161)
+- Our candidate facilities are the education facilities that match our criteria ([logic](https://github.com/Urban-Analytics-Technology-Platform/acbm/blob/ca181c54d7484ebe44706ff4b43c26286b22aceb/src/acbm/assigning/select_facility.py#L189)
+
+the script to do this is [here](https://github.com/Urban-Analytics-Technology-Platform/acbm/blob/main/scripts/3.3_assign_facility_all.py)
+
+
+
+# 3. Validation
+
+ ## 3.1. _Self-consistency checks_
+
+similar to the previous step on activity scheduling, we carry out self-consistency checks to ensure the model distribution matches that of the NTS. We do this for 
+- trip distance distribution by activity purpose
+- OD distribution of assigned commuting flows vs actual commuting flows (using RMSE). This checks how well our optimisation problem has distributed the flows.
+
+
+ ## 3.2. _Validating against other external datasets_
 - The Connected Places Catapult mobile-phone dataset
 
-# Other improvements
 
