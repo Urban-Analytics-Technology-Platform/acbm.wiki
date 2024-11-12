@@ -1,38 +1,74 @@
-# 1. Matching - Household level
+One approach for adding activity schedules to synthetic populations is to match activity diaries from a survey onto the synthetic population. In the approach below we use a combination of categorical (exact) matching and statistical matching to match activity diaries from the NTS onto our synthetic population
 
-## 1.1 Categorical matching
+We choose a two-step matching approach. The first step is categorical matching at the household level to ensure that households from the SPC are matched onto corresponding household with the same number of adults and children. The approach is detailed below, as well as future improvements
 
-This is exact matching using a join
+# 1. Matching - Household level (Categorical / Exact)
 
-### Columns to match on 
+This is exact matching using a join. We choose specific columns that exist in both datasets, and perform an exact match. 
+
+## Columns to match on 
+
+In general, the fixed_columns` and `optional_columns` can be specified by the user. However the columns that define a household structure should be in `fixed_columns`
 
 What columns should be matched on? We want to do matching in a way that minimises the number of households in the SPC that are not matched. I am using the following columns 
 
 
-| Variable           | Name (NTS)           | Name (SPC)      | Transformation (NTS) | Transformation (SPC) |
+| Variable           | Name (NTS)           | Name (SPC)      | Transformation (NTS) | Transformation (SPC) | 
 | ------------------ | -------------------- | --------------- | -------------------- | -------------------- |
 | Household income   | `HHIncome2002_BO2ID` | `salary_yearly` | NA                   | Group by household ID and sum |
-| Number of adults   | `HHoldNumAdults`        | `age_years`     | NA                   | Group by household ID and count |
-| Number of children | `HHoldNumChildren`      | `age_years`     | NA                   | Group by household ID and count |
+| Number of adults   | `HHoldNumAdults`        | `age_years`  | NA                   | Group by household ID and count |
+| Number of children | `HHoldNumChildren`      | `age_years`  | NA                   | Group by household ID and count |
 | Employment status  | `HHoldEmploy_B01ID`  | `pwkstat`       | NA                   | a) match to NTS categories. b) group by household ID |
 | Car ownership      | `NumCar`             | `num_cars`      | SPC is capped at 2. We change all entries > 2 to 2 | NA  |
-| Type of tenancy    | `Ten1_B02ID`         | `tenure`        | ?? | ?? |
+| Type of tenancy    | `Ten1_B02ID`         | `tenure`        |  |  |
+|  Urban-Rural classification of residence | `Settlement2011EW_B04ID`  | NA       | Convert to census 2011 categories | Spatial join between [layer](https://www.gov.uk/government/collections/rural-urban-classification) and SPC  |
+
+## Logic 
+
+To increase the proportion of households in the SPC with matches, we do an iterative join and relax constraints at each iteration. We speciy `fixed_columns` (columns that are kept in the join at every iteration), and `optional_columns` (columns that can be removed from the join). The optional columns are listed in the order of importance (least important at the end). At each iteration, we remove the least important remaining variable in `optional_columns`, and try to match again. We keep count of the number of matches for each SPC household, and stop trying to match it once we've reached a threshold of n matches. 
+
+The pseudocode is descibed below:
 
 
-Other columns to match in the future
-| Variable           | Name (NTS)           | Name (SPC)      | Transformation (NTS) | Transformation (SPC) |
-| ------------------ | -------------------- | --------------- | -------------------- | -------------------- |
-|  Urban-Rural classification of residence | `Settlement2011EW_B04ID`         | NA     | NA            | Spatial join between [layer](https://www.gov.uk/government/collections/rural-urban-classification) and SPC  |
+1. **Initialize** two lists of matching columns: `fixed_columns` and `optional_columns` AND `n` (satisfactory number of matches)
+
+2. **While** there are columns left in the `optional_columns or unmatched households:
+    1. **Perform matching** between SPC and NTS using the current list of columns.
+    2. **For each matched SPC household**:
+        - Record unique matches for that household.
+        - Update the match count for that household.
+    3. Identify SPC households with matches >= `n` and exclude them from the next iteration.
+    5. **If** unmatched households remain:
+        - Remove least important column in `optional_columns` from the list to relax constraints.
+
+3. **Return** dictionary of matched households.
 
 
-- I have tried a number of different combinations of columns in the [statistical matching notebook](https://github.com/Urban-Analytics-Technology-Platform/acbm/blob/assigning-work-locations/notebooks/2.1_sandbox-match_households.ipynb).
-- It seems like household income cannot be used, as there are many NA values in the SPC for `salary_yearly`
+Once we have a list of matches for each household in the SPC, we sample a matched household for each SPC household and continue to the individual level matching
 
-Options for reducing number of unmatched household
-- I can experiment with using all combinations of columns and seeing which provides best results (brute force approach)
-- Match based on a smaller number of variables
-- Propensity Score Matching: each household in the SPC will be assigned to at least one household in the NTS. 
-    - PSM can keep the n closest matches (for each household). It can also limit matches to those within a certain distance
+# 2. Matching at Individual Level (Propensity Score Matching)
+
+Once each household in the SPC is matched to a household in the NTS, we need to match the individuals inside the household. If number of adults and number of children were used as `fixed_columns`, then there should be the same number  of individuals in the SPC household and its corresponding NTS match.
+
+At the individual level, we do propensity score matching (PSM). PSM can match an individual in dataset A to the closest matching individual in dataset B (The match does not have to be exact). We match on `age` and `sex` 
+
+# 3. Validation
+
+
+
+# 4. Notes / TODOs for future
+
+## 4.1 Using PSM directly at the household level 
+**Pros**
+- PSM can be carried out to match households to ensure that each household in the SPC is matched to a household in the NTS
+- PSM can return the closest n matches, not just 1
+- It could allow us to use more variables for matching (e.g. household income), but it's unclear how to handle NA values
+
+**Cons**
+- A household with 5 people in the SPC could be matched to a household with 3, 4, 7 etc people in the NTS. If that is the case, how do we then do matching at the individual level?
+- One option, NearestNeighbor with replacement
+
+
 
 ### Validation
 
@@ -60,19 +96,6 @@ Other notes:
 - cluster on activity chains AND household properties
 - You need evaluation metrics
 - Output should match other datasets (e.g. number of GP visits should be similar to reported numbers - similar to constraints on commuting)
-
-## 1.2 Propensity Score Matching (TODO)
-
-PSM can match an individual in dataset A to the closest matching individual in dataset B. The match does not have to be exact. 
-
-**Pros**
-- PSM can be carried out to match households to ensure that each household in the SPC is matched to a household in the NTS
-- PSM can return the closest n matches, not just 1
-- It could allow us to use more variables for matching (e.g. household income), but it's unclear how to handle NA values
-
-**Cons**
-- A household with 5 people in the SPC could be matched to a household with 3, 4, 7 etc people in the NTS. If that is the case, how do we then do matching at the individual level?
-- One option, NearestNeighbor with replacement
 
 ## 1.3 Other
 
