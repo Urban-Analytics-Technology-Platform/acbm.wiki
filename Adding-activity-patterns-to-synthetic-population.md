@@ -32,7 +32,7 @@ This is exact matching using a join. We choose specific columns that exist in bo
 
 ## 1.1 Matching Columns
 
-In general, the fixed_columns` and `optional_columns` can be specified by the user. However the columns that define a household structure should be in `fixed_columns`
+In general, the `fixed_columns` and `optional_columns` can be specified by the user. However the columns that define a household structure should be in `fixed_columns`
 
 What columns should be matched on? We want to do matching in a way that minimises the number of households in the SPC that are not matched. I am using the following columns 
 
