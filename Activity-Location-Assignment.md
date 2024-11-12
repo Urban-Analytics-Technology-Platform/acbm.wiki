@@ -29,8 +29,11 @@ Travel time matrices are computationally expensive, and require a lot of preproc
 
 Multimodal routing engines report intrazonal travel times as 0. We calculate intrazonal times based on the area of each zone (see [here](https://github.com/Urban-Analytics-Technology-Platform/acbm/blob/ca181c54d7484ebe44706ff4b43c26286b22aceb/src/acbm/assigning/utils.py#L414))
 
+## 0.2 Commuting matrices
 
-## 0.2 Activity locations
+Commuting matrices are used to ensure that our workzone assignment matches the distribution from actual data (e.g. census commuting flows). They include total number of people travelling between each OD pair for work (In the UK, census commuting matrices are available at the MSOA and the OA level). the use of these matrices is described in detail below
+
+## 0.3 Activity locations
 
 In any study area, there will be facilities that match different activity types. Some facilities can be mixed-use (e.g. a mall classifies as a `work` and `shopping` location). We use the [osmox](https://github.com/arup-group/osmox/tree/main) library for scraping zones from OSM and giving them custom labels based on their osm labels
 
@@ -103,7 +106,7 @@ We have explored using Standard Industry Classification codes. People in our syn
 **Next steps**
 * Integrate SIC codes into assignment logic: https://github.com/Urban-Analytics-Technology-Platform/acbm/issues/27
 
-## 1.3 Secondary activities
+# 2. Assigning Secondary Activities to Zones
 
 Secondary activities are normally assigned after getting "anchor" primary activity locations.
 References
@@ -115,7 +118,7 @@ We use the space-time prism approach implemented in [PAM](https://github.com/aru
 - Use PAM: https://github.com/Urban-Analytics-Technology-Platform/acbm/issues/18
 - Use Ile De France
 
-# 2. Selecting a location (facility) for each activity
+# 3. Selecting a location (facility) for all Primary & Secondary activities
 
 After assigning all activities to zones, we select a specific facility inside each zone for each activity. The facility should match the activity purpose. 
 
@@ -136,7 +139,7 @@ similar to the previous step on activity scheduling, we carry out self-consisten
 - OD distribution of assigned commuting flows vs actual commuting flows (using RMSE). This checks how well our optimisation problem has distributed the flows.
 
 
- ## 3.2. _Validating against other external datasets_
+ ## 3.2. _Validating against other external datasets_ (TODO)
 - The Connected Places Catapult mobile-phone dataset
 
 
